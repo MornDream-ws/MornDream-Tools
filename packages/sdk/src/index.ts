@@ -1,6 +1,6 @@
 export {tools,catalog,failure,setToolExecutor} from '../../core/src/index.ts';
 export type * from '../../core/src/contracts.ts';
-export {recipes,operations,defaultArgs,migrateLegacyStep,setRecipeExecutor} from '../../core/src/recipes.ts';
+export {recipes,operations,defaultArgs,migrateLegacyStep,setRecipeExecutor,buildQuickRecipe} from '../../core/src/recipes.ts';
 export {workspace} from '../../core/src/workspace.ts';
 import {buildRequest} from '../../adapters/src/http.js';
 import type {RuntimeOptions} from '../../core/src/contracts.ts';

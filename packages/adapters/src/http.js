@@ -1,3 +1,4 @@
+import {basicAuth} from '../../core/src/quick.js';
 export const methods=['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS'];
 export const row=(key='',value='')=>({key,value,enabled:true});
 export function blankRequest(id){return {id,name:'未命名请求',method:'GET',url:'',collection:'未分类',params:[],headers:[],bodyType:'none',body:'',form:[],auth:{type:'none',token:'',username:'',password:''},variables:[],timeout:30,credentials:false};}
@@ -12,7 +13,7 @@ export function buildRequest(request,environment={},files={}){
  if(url.username||url.password)throw Error('请在 Auth 面板中设置认证，不要将用户名或密码写入 URL');
  const enabled=(request.params||[]).filter(r=>r.enabled&&r.key),keys=new Set(enabled.map(r=>resolve(r.key)));for(const k of keys)url.searchParams.delete(k);for(const p of enabled)url.searchParams.append(resolve(p.key),resolve(p.value));
  const headers=new Headers();for(const h of request.headers||[]){if(!h.enabled||!h.key)continue;const key=resolve(h.key).trim();if(forbidden.test(key))throw Error(key+' 由浏览器管理，不能手动设置');headers.append(key,resolve(h.value));}
- const auth=request.auth||{type:'none'};if(auth.type==='bearer')headers.set('Authorization','Bearer '+resolve(auth.token));if(auth.type==='basic'){let v=resolve(auth.username)+':'+resolve(auth.password);headers.set('Authorization','Basic '+btoa([...new TextEncoder().encode(v)].map(n=>String.fromCharCode(n)).join('')));}
+ const auth=request.auth||{type:'none'};if(auth.type==='bearer')headers.set('Authorization','Bearer '+resolve(auth.token));if(auth.type==='basic'){headers.set('Authorization',basicAuth(resolve(auth.username),resolve(auth.password)));}
  if(!methods.includes(request.method))throw Error('不支持的 HTTP 方法');
  const init={method:request.method,headers,credentials:request.credentials?'include':'same-origin'};
  if(!['GET','HEAD'].includes(request.method))switch(request.bodyType){case'json':{let v=resolve(request.body);if(v.trim())JSON.parse(v);init.body=v;if(!headers.has('Content-Type'))headers.set('Content-Type','application/json');break;}case'text':init.body=resolve(request.body);if(!headers.has('Content-Type'))headers.set('Content-Type','text/plain;charset=UTF-8');break;case'urlencoded':{let p=new URLSearchParams();for(let r of request.form||[])if(r.enabled&&r.key)p.append(resolve(r.key),resolve(r.value));init.body=p;break;}case'form':{let data=new FormData();for(let r of request.form||[])if(r.enabled&&r.key){if(r.kind==='file'){let f=files[r.id];if(!f)throw Error('请为 '+r.key+' 重新选择文件');data.append(resolve(r.key),f);}else data.append(resolve(r.key),resolve(r.value));}headers.delete('Content-Type');init.body=data;break;}}

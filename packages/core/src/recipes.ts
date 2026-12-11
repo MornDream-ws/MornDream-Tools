@@ -17,3 +17,28 @@ export const recipes={
 };
 const legacyNames:Record<string,string>={from64:'From Base64',to64:'To Base64',urlDecode:'URL Decode',urlEncode:'URL Encode',fromHex:'From Hex',toHex:'To Hex',json:'JSON Beautify',minify:'JSON Minify',jsoncsv:'JSON to CSV',trim:'Find / Replace',replace:'Find / Replace',extract:'Regular expression',upper:'To Upper case',lower:'To Lower case',dedupe:'Unique',sort:'Sort',sha256:'SHA2',sha512:'SHA2',gunzip:'Gunzip',timestamp:'From UNIX Timestamp'};
 export function migrateLegacyStep(s:any):RecipeStep[]{if(s.op)return [{op:s.op,args:s.args||defaultArgs(s.op),disabled:!!s.disabled,breakpoint:!!s.breakpoint}];const op=legacyNames[s.type];if(!op)throw Error('无法迁移旧操作：'+s.type);let args:any[]=defaultArgs(op) as any[];const a=s.args||{};if(s.type==='trim')args=[{option:'Regex',string:'^\\s+|\\s+$'},'',true,false,false,false];if(s.type==='json'){args[0]=' '.repeat(Number(a.indent??2));args[1]=!!a.sort;args[2]=false;}if(s.type==='sha256'||s.type==='sha512')args[0]=s.type==='sha512'?'512':'256';if(s.type==='replace'){args[0]={option:a.regex?'Regex':'Simple string',string:a.find||''};args[1]=a.replace||'';}if(s.type==='timestamp')args[0]=a.unit==='milliseconds'?'Milliseconds (ms)':'Seconds (s)';if(s.type==='extract'){args[0]='User defined';args[1]=a.pattern;args[2]=(a.flags||'g').includes('i');args[3]=(a.flags||'g').includes('m');args[4]=false;args[5]=false;args[6]=false;args[7]=false;args[8]='List matches';}const result={op,args,disabled:s.enabled===false,breakpoint:!!s.breakpoint};return s.type==='gunzip'?[{op:'From Base64',args:defaultArgs('From Base64'),disabled:s.enabled===false},result]:[result];}
+
+// 快捷表单和“添加到配方”共用原生参数映射。
+export function buildQuickRecipe(id:string,input:string,params:any={}):RecipeStep[]{
+ const step=(op:string,args:unknown[]=defaultArgs(op))=>({op,args});
+ switch(id){
+ case 'jsonyaml':JSON.parse(input);return [step('JSON to YAML')];
+ case 'htmlentity':return [params.direction==='decode'?step('From HTML Entity'):step('To HTML Entity',[false,'Named entities'])];
+ case 'binary':
+  if(params.direction!=='decode')return [step('To Binary',['Space',8])];
+  if(input.trim()&&!/^[01]{8}(?:\s+[01]{8})*$/.test(input.trim()))throw Error('请输入以空格或换行分隔的 8 位二进制分组（只含 0 和 1）');
+  return [step('Find / Replace',[{option:'Regex',string:'\\s+'},'',true,false,false,false]),step('From Binary',['None',8])];
+ case 'useragent':return [step('Parse User Agent')];
+ case 'bcrypt':
+  if(params.bcryptMode==='compare'){
+   if(!/^\$2[aby]\$(0[4-9]|[12]\d|3[01])\$[./A-Za-z0-9]{53}$/.test(params.bcryptHash||''))throw Error('请输入有效的 bcrypt 哈希（例如 $2b$10$…）');
+   return [step('Bcrypt compare',[params.bcryptHash])];
+  }
+  return [step('Bcrypt',[Number(params.rounds??10)])];
+ case 'randomport':return [step('Pseudo-Random Integer Generator',[1,1024,65535,'Space','Decimal'])];
+ case 'nato':return [step('Convert to NATO alphabet')];
+ case 'base64file':return [params.direction==='decode'?step('From Base64',['A-Za-z0-9+/=',false,true]):step('To Base64')];
+ case 'yamljson':return [step('YAML to JSON'),step('JSON Beautify',['  ',false,false])];
+ default:throw Error('此工具没有快捷配方：'+id);
+ }
+}

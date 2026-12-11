@@ -21,7 +21,8 @@
     "mcp": "node packages/mcp/index.mjs",
     "develop": "vite apps/web --host 0.0.0.0",
     "test:images": "node scripts/test-images-browser.mjs",
-    "prepare:images": "node scripts/prepare-images.mjs"
+    "prepare:images": "node scripts/prepare-images.mjs",
+    "test:batch1": "node scripts/test-batch1-browser.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
