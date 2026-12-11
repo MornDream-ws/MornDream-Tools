@@ -25,10 +25,12 @@
     "test:batch1": "node scripts/test-batch1-browser.mjs",
     "test:batch2": "node scripts/test-batch2-browser.mjs",
     "test:batch3": "node scripts/test-batch3-browser.mjs",
-    "test:batch4": "node scripts/test-batch4-browser.mjs"
+    "test:batch4": "node scripts/test-batch4-browser.mjs",
+    "test:batch5": "node scripts/test-batch5-browser.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
+    "@scure/bip39": "2.5.0",
     "@vladmandic/face-api": "1.7.15",
     "@zxcvbn-ts/core": "^4.2.0",
     "@zxcvbn-ts/language-common": "^4.1.3",
@@ -38,11 +40,14 @@
     "csp_evaluator": "^1.1.8",
     "exifr": "7.1.3",
     "fflate": "0.8.3",
+    "figlet": "1.13.0",
     "gifenc": "1.0.3",
     "gifuct-js": "2.1.2",
     "html-to-image": "1.11.13",
+    "ibantools": "4.5.4",
     "jose": "^6.2.16",
     "json5": "^2.2.3",
+    "libphonenumber-js": "1.13.18",
     "onnxruntime-web": "1.24.2",
     "pdf-lib": "1.17.1",
     "pkijs": "^4.0.1",

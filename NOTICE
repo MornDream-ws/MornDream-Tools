@@ -49,3 +49,12 @@ https://standards-oui.ieee.org/ ; snapshot metadata and original CSV hashes
 in packages/core/src/data/mac-sources.json. Source facts retained verbatim.
 HTTP registry reference: IANA HTTP Status Code Registry; Chinese reference
 text, Git/regex examples and explanations authored for this project.
+
+Batch 5: @scure/bip39 2.5.0 and @noble/hashes 2.5.0 (MIT), figlet 1.13.0
+(MIT, including Standard/Small/Slant font headers), libphonenumber-js 1.13.18
+(MIT; local phone metadata), ibantools 4.5.4 (MIT option) and Unicode 17.0.0 /
+CLDR 48.0.0 emoji annotations (Unicode License V3). License copies are in
+licenses/batch5/. Versions, pinned sources and update instructions are in
+packages/core/src/data/batch5/README.md and sources.json.
+BIP39 public test vectors: python-mnemonic v0.21 (MIT), license retained in
+licenses/batch5/python-mnemonic-LICENSE.

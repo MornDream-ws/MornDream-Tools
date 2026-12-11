@@ -1,3 +1,4 @@
+import {batch5Tools,batch5ById} from './batch5-catalog.js';
 import {batch4Tools,batch4ById} from './batch4-catalog.js';
 import {batch3Tools} from './batch3-catalog.js';
 import {batch2Tools} from './batch2-catalog.js';
@@ -18,7 +19,7 @@ properties.basicauth={username:{type:'string',default:''},password:{type:'string
 properties.base64file={direction:{enum:['encode','decode'],default:'encode'}};
 for(const id of ['base64','url','hex','unicode'])properties[id]={direction:{enum:['encode','decode'],default:'encode'}};
 for(const t of securityTools){canonical[t.id]=t.id;properties[t.id]=t.params;}
-for(const t of [...batch2Tools,...batch3Tools,...batch4Tools]){canonical[t.id]=t.sdk;properties[t.id]=Object.fromEntries(Object.entries(t.params).map(([k,{label,...schema}]:[string,any])=>[k,schema]));}
+for(const t of [...batch2Tools,...batch3Tools,...batch4Tools,...batch5Tools]){canonical[t.id]=t.sdk;properties[t.id]=Object.fromEntries(Object.entries(t.params).map(([k,{label,...schema}]:[string,any])=>[k,schema]));}
 const ajv=new Ajv({allErrors:true,useDefaults:true});
 const bytesSchema={type:'object',properties:{type:{const:'bytes'},encoding:{const:'base64'},value:{type:'string'}},required:['type','encoding','value'],additionalProperties:false};
 const dataSchema={type:'object',properties:{type:{const:'text'},value:{type:'string'}},required:['type','value'],additionalProperties:false};
@@ -35,6 +36,8 @@ export const tools={
   if(!validate(args))return failure('INVALID_INPUT','输入或参数无效：'+ajv.errorsText(validate.errors),validate.errors?.[0]?.instancePath);
   if(options.signal?.aborted)return failure('CANCELLED','执行已取消');
   try{
+   if(batch5ById[descriptor.legacyId]?.browser)return failure('BROWSER_REQUIRED','请在工具页面使用交互控件');
+   if(descriptor.legacyId==='pdfsignature'&&args.input.type!=='bytes')throw Error('请选择 PDF 文件');
    if(batch4ById[descriptor.legacyId]?.browser){
     if(typeof window==='undefined')return failure('BROWSER_REQUIRED','此工具需要浏览器页面');
     const browser=await import('./browser-tools.js');
