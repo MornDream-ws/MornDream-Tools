@@ -41,3 +41,14 @@
 .batch3-qr code { white-space:pre-wrap; overflow-wrap:anywhere; }
 
 .batch3-toolbar { flex:0 0 auto; }
+
+/* Batch 4 uses the existing editor and toolbar layout. */
+.batch4-interaction{padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.batch4-interaction input{width:100%;max-width:100%;box-sizing:border-box;padding:12px}
+.batch4-interaction>div{display:flex;flex-wrap:wrap;gap:12px}
+.batch4-interaction p{white-space:normal;line-height:1.7}
+#chronometer-display{font:clamp(24px,4vw,48px) monospace;font-variant-numeric:tabular-nums}
+.batch4-svg img{display:block;max-width:100%;height:auto;max-height:360px;margin-bottom:12px}
+.batch4-svg+code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.batch4-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere}

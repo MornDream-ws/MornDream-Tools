@@ -1,3 +1,4 @@
+import {batch4Tools} from './batch4-catalog.js';
 import {batch3Tools} from './batch3-catalog.js';
 import {batch2Tools} from './batch2-catalog.js';
 const previousTools=[
@@ -23,4 +24,4 @@ previousTools.push(...[
  ['nato','北约拼读字母表','NATO Phonetic Alphabet','text','英文字符转北约拼读词，也可搜索 NATO 字母表','text']
 ].map(([id,name,en,cat,desc,ic])=>({id,name,en,cat,desc,ic,recipe:true})));
 
-export const quickTools=previousTools.map(t=>batch2Tools.find(b=>b.id===t.id)||t).concat(batch2Tools.filter(b=>!previousTools.some(t=>t.id===b.id))).concat(batch3Tools);
+export const quickTools=previousTools.map(t=>batch2Tools.find(b=>b.id===t.id)||t).concat(batch2Tools.filter(b=>!previousTools.some(t=>t.id===b.id))).concat(batch3Tools).concat(batch4Tools);

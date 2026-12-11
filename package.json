@@ -24,7 +24,8 @@
     "prepare:images": "node scripts/prepare-images.mjs",
     "test:batch1": "node scripts/test-batch1-browser.mjs",
     "test:batch2": "node scripts/test-batch2-browser.mjs",
-    "test:batch3": "node scripts/test-batch3-browser.mjs"
+    "test:batch3": "node scripts/test-batch3-browser.mjs",
+    "test:batch4": "node scripts/test-batch4-browser.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",

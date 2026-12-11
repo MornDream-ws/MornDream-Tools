@@ -1,3 +1,4 @@
+import {batch4Tools,batch4ById} from './batch4-catalog.js';
 import {batch3Tools} from './batch3-catalog.js';
 import {batch2Tools} from './batch2-catalog.js';
 import Ajv from 'ajv';
@@ -17,11 +18,11 @@ properties.basicauth={username:{type:'string',default:''},password:{type:'string
 properties.base64file={direction:{enum:['encode','decode'],default:'encode'}};
 for(const id of ['base64','url','hex','unicode'])properties[id]={direction:{enum:['encode','decode'],default:'encode'}};
 for(const t of securityTools){canonical[t.id]=t.id;properties[t.id]=t.params;}
-for(const t of [...batch2Tools,...batch3Tools]){canonical[t.id]=t.sdk;properties[t.id]=Object.fromEntries(Object.entries(t.params).map(([k,{label,...schema}]:[string,any])=>[k,schema]));}
+for(const t of [...batch2Tools,...batch3Tools,...batch4Tools]){canonical[t.id]=t.sdk;properties[t.id]=Object.fromEntries(Object.entries(t.params).map(([k,{label,...schema}]:[string,any])=>[k,schema]));}
 const ajv=new Ajv({allErrors:true,useDefaults:true});
 const bytesSchema={type:'object',properties:{type:{const:'bytes'},encoding:{const:'base64'},value:{type:'string'}},required:['type','encoding','value'],additionalProperties:false};
 const dataSchema={type:'object',properties:{type:{const:'text'},value:{type:'string'}},required:['type','value'],additionalProperties:false};
-export const catalog=[...quickTools,...securityTools].map((t:any)=>({...t,id:canonical[t.id],legacyId:t.id,version:'1.0.0',runtimes:['browser','node'],effects:[],inputSchema:{type:'object',properties:{input:t.id.startsWith('security.')?{type:'object',properties:{type:{const:'text'},value:{type:'string'}},required:['type','value'],additionalProperties:false}:t.file?{anyOf:[dataSchema,bytesSchema]}:dataSchema,params:{type:'object',properties:properties[t.id]||{},additionalProperties:false,default:{}}},required:['input'],additionalProperties:false},outputSchema:t.file?{anyOf:[dataSchema,bytesSchema]}:dataSchema}));
+export const catalog=[...quickTools,...securityTools].map((t:any)=>({...t,id:canonical[t.id],legacyId:t.id,version:'1.0.0',runtimes:t.browser?['browser']:['browser','node'],effects:[],inputSchema:{type:'object',properties:{input:t.id.startsWith('security.')?{type:'object',properties:{type:{const:'text'},value:{type:'string'}},required:['type','value'],additionalProperties:false}:t.file?{anyOf:[dataSchema,bytesSchema]}:dataSchema,params:{type:'object',properties:properties[t.id]||{},additionalProperties:false,default:{}}},required:['input'],additionalProperties:false},outputSchema:t.file?{anyOf:[dataSchema,bytesSchema]}:dataSchema}));
 const validators=new Map(catalog.map(t=>[t.id,ajv.compile(t.inputSchema)]));
 let toolExecutor:any;export function setToolExecutor(executor:any){toolExecutor=executor;}
 export const tools={
@@ -34,6 +35,20 @@ export const tools={
   if(!validate(args))return failure('INVALID_INPUT','输入或参数无效：'+ajv.errorsText(validate.errors),validate.errors?.[0]?.instancePath);
   if(options.signal?.aborted)return failure('CANCELLED','执行已取消');
   try{
+   if(batch4ById[descriptor.legacyId]?.browser){
+    if(typeof window==='undefined')return failure('BROWSER_REQUIRED','此工具需要浏览器页面');
+    const browser=await import('./browser-tools.js');
+    if(descriptor.legacyId!=='deviceinfo')return failure('BROWSER_REQUIRED','请在工具页面使用交互控件');
+    return {ok:true,data:{type:'text',value:JSON.stringify(browser.deviceInformation(window),null,2)},meta:{toolId:descriptor.id,durationMs:Math.round(performance.now()-started)}};
+   }
+   if(descriptor.legacyId==='lorem'){
+    const o=args.params,total=Number(o.paragraphs)*Number(o.sentences)*Number(o.words);
+    if(total>100000)throw Error('总字数不能超过 100000');
+    const result=await recipes.run({input:{type:'text',value:''},recipe:[{op:'Generate Lorem Ipsum',args:[Math.max(10,total),'Words']}]},options);
+    if(!result.ok)return result;
+    const {formatLorem}=await import('./batch4.js');
+    return {...result,data:{type:'text',value:formatLorem(result.data.value,o)},meta:{...result.meta,toolId:descriptor.id}};
+   }
    if(descriptor.recipe){
     let input=args.input;
     if(descriptor.file){
