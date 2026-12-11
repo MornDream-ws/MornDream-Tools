@@ -32,3 +32,10 @@ Image workspace dependencies
 - @vladmandic/face-api 1.7.15 and bundled TinyFaceDetector weights: MIT; https://github.com/vladmandic/face-api. Bundled TensorFlow.js uses Apache-2.0.
 - U2NetP model revision 25dee37ab19c5b6ad64ba6578eba63f1ae07720c: Apache-2.0; Xuebin Qin and U-2-Net contributors; https://github.com/xuebinqin/U-2-Net. Unmodified ONNX mirror: https://huggingface.co/edgetools/u2netp; SHA-256 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8.
 License texts and upstream notices are retained in licenses/images/. Images stay on the device; model downloads contain no input images.
+
+Batch 2 format and encoding tools
+- smol-toml 1.9.1: BSD-3-Clause, https://github.com/squirrelchat/smol-toml.
+  Shared browser TOML parser/serializer; license retained in licenses/batch2/.
+- Reuses CyberChef's locked CryptoJS, uuid, js-yaml, sql-formatter,
+  markdown-it, @xmldom/xmldom, lodash and color-convert dependencies (MIT).
+  Their license texts are retained in licenses/batch2/.

@@ -22,6 +22,30 @@ export function migrateLegacyStep(s:any):RecipeStep[]{if(s.op)return [{op:s.op,a
 export function buildQuickRecipe(id:string,input:string,params:any={}):RecipeStep[]{
  const step=(op:string,args:unknown[]=defaultArgs(op))=>({op,args});
  switch(id){
+ case 'integerbase':{
+  const from=Number(params.fromBase??10),to=Number(params.toBase??36),value=input.trim();
+  if(from<2||to<2||from>36||to>36)throw Error('原生配方支持 2～36 进制；37～64 进制请使用快捷工具');
+  if(!/^-?[0-9a-z]+$/i.test(value)||[...value.replace(/^-/,'')].some(c=>parseInt(c,36)>=from))throw Error('输入包含不属于所选进制的数字');
+  return [step('From Base',[from]),step('To Base',[to])];
+ }
+ case 'rsa':return [step('Generate RSA Key Pair',[String(params.bits??2048),'PEM'])];
+ case 'hmac':{
+  const algorithm=(params.algorithm||'SHA-256').replace(/-/g,'');
+  if(algorithm==='SHA3')throw Error('SHA3 HMAC 使用快捷执行器，上游原生 HMAC 操作不支持此算法');
+  const recipe=[step('HMAC',[{option:'UTF8',string:params.key||''},algorithm])];
+  if(params.encoding&&params.encoding!=='hex')recipe.push(step('From Hex',['Auto']),params.encoding==='binary'?step('To Binary',['None',8]):step('To Base64',[params.encoding==='base64url'?'A-Za-z0-9-_':'A-Za-z0-9+/=']));
+  return recipe;
+ }
+ case 'hash':{
+  if(params.multiple)throw Error('多结果请在快捷工具中生成；单算法可添加到配方');
+  const a=params.algorithm||'SHA-256';
+  if(a==='SHA3')throw Error('快捷 SHA3 与上游一致使用 Keccak-512，请使用快捷执行器');
+  const op=a==='MD5'?'MD5':a==='SHA-1'?'SHA1':a==='RIPEMD160'?'RIPEMD':'SHA2';
+  const args=defaultArgs(op);if(op==='SHA2')args[0]=a.slice(4);if(op==='RIPEMD')args[0]='160';
+  const recipe=[step(op,args)];
+  if(params.encoding&&params.encoding!=='hex')recipe.push(step('From Hex',['Auto']),params.encoding==='binary'?step('To Binary',['None',8]):step('To Base64',[params.encoding==='base64url'?'A-Za-z0-9-_':'A-Za-z0-9+/=']));
+  return recipe;
+ }
  case 'jsonyaml':JSON.parse(input);return [step('JSON to YAML')];
  case 'htmlentity':return [params.direction==='decode'?step('From HTML Entity'):step('To HTML Entity',[false,'Named entities'])];
  case 'binary':

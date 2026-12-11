@@ -22,7 +22,8 @@
     "develop": "vite apps/web --host 0.0.0.0",
     "test:images": "node scripts/test-images-browser.mjs",
     "prepare:images": "node scripts/prepare-images.mjs",
-    "test:batch1": "node scripts/test-batch1-browser.mjs"
+    "test:batch1": "node scripts/test-batch1-browser.mjs",
+    "test:batch2": "node scripts/test-batch2-browser.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
@@ -43,6 +44,7 @@
     "onnxruntime-web": "1.24.2",
     "pdf-lib": "1.17.1",
     "pkijs": "^4.0.1",
+    "smol-toml": "1.9.1",
     "vue": "^3.5.0",
     "zod": "^3.25.0"
   },

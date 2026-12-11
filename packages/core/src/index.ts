@@ -1,3 +1,4 @@
+import {batch2Tools} from './batch2-catalog.js';
 import Ajv from 'ajv';
 import {recipes,buildQuickRecipe} from './recipes.ts';
 import {securityTools} from './security/catalog.js';
@@ -15,6 +16,7 @@ properties.basicauth={username:{type:'string',default:''},password:{type:'string
 properties.base64file={direction:{enum:['encode','decode'],default:'encode'}};
 for(const id of ['base64','url','hex','unicode'])properties[id]={direction:{enum:['encode','decode'],default:'encode'}};
 for(const t of securityTools){canonical[t.id]=t.id;properties[t.id]=t.params;}
+for(const t of batch2Tools){canonical[t.id]=t.sdk;properties[t.id]=Object.fromEntries(Object.entries(t.params).map(([k,{label,...schema}]:[string,any])=>[k,schema]));}
 const ajv=new Ajv({allErrors:true,useDefaults:true});
 const bytesSchema={type:'object',properties:{type:{const:'bytes'},encoding:{const:'base64'},value:{type:'string'}},required:['type','encoding','value'],additionalProperties:false};
 const dataSchema={type:'object',properties:{type:{const:'text'},value:{type:'string'}},required:['type','value'],additionalProperties:false};
@@ -44,6 +46,7 @@ export const tools={
     const result=await recipes.run({input,recipe},options);
     if(!result.ok||descriptor.file)return result;
     let value=result.data.type==='bytes'?new TextDecoder().decode(Uint8Array.from(atob(result.data.value),c=>c.charCodeAt(0))):result.data.value;
+    if(descriptor.legacyId==='rsa')value=value.replace(/\r\n/g,'\n');
     if(descriptor.legacyId==='bcrypt'&&args.params.bcryptMode==='compare')value=value.startsWith('Match:')?'校验通过：密码匹配':'校验失败：密码不匹配';
     if(descriptor.legacyId==='useragent'){const labels={Browser:'浏览器',Device:'设备',Engine:'引擎',OS:'操作系统',CPU:'CPU',Name:'名称',Version:'版本',Model:'型号',Type:'类型',Vendor:'厂商',Architecture:'架构',unknown:'未知（未识别）'};value=value.replace(/^(\s*)(Browser|Device|Engine|OS|CPU|Name|Version|Model|Type|Vendor|Architecture)(?=:|$)/gm,(_,space,key)=>space+labels[key]).replace(/\bunknown\b/g,labels.unknown);}
     return {...result,data:{type:'text',value},meta:{...result.meta,toolId:descriptor.id}};
