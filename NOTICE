@@ -39,3 +39,13 @@ Batch 2 format and encoding tools
 - Reuses CyberChef's locked CryptoJS, uuid, js-yaml, sql-formatter,
   markdown-it, @xmldom/xmldom, lodash and color-convert dependencies (MIT).
   Their license texts are retained in licenses/batch2/.
+
+Batch 3 (36–52): reuses installed qr-image 3.2.0 (MIT), otpauth 9.5.2 (MIT),
+ipaddr.js (MIT), mime-db (MIT), buffer (MIT); license copies in licenses/batch3.
+QR encoding follows CyberChef Generate QR Code's qr-image matrix encoder.
+IPv6 ULA hash and MAC validation follow IT-Tools d505845 (GPL-3.0-only).
+IEEE Registration Authority public MA-L/MA-M/MA-S registration facts:
+https://standards-oui.ieee.org/ ; snapshot metadata and original CSV hashes
+in packages/core/src/data/mac-sources.json. Source facts retained verbatim.
+HTTP registry reference: IANA HTTP Status Code Registry; Chinese reference
+text, Git/regex examples and explanations authored for this project.

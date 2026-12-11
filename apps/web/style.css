@@ -30,3 +30,14 @@
 .batch2-result code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;font-size:12px}
 .toolbar{flex-wrap:wrap}
 .toolbar label input:not([type=checkbox]){max-width:220px}
+
+/* 第 3 批：沿用快捷结果布局，二维码和权限表单适配窄屏。 */
+#chmod-fields { display:flex; flex-wrap:wrap; gap:8px; }
+#chmod-fields fieldset { border:1px solid var(--border,#e2e8f0); border-radius:6px; padding:6px 10px; display:flex; gap:10px; }
+#chmod-fields legend { font-size:12px; }
+.batch3-qr { padding:12px; overflow-wrap:anywhere; }
+.batch3-qr img { display:block; max-width:100%; height:auto; max-height:420px; margin-bottom:12px; }
+.batch3-qr button { margin:4px; }
+.batch3-qr code { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.batch3-toolbar { flex:0 0 auto; }

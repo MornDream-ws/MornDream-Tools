@@ -1,3 +1,4 @@
+import {batch3Tools} from './batch3-catalog.js';
 import {batch2Tools} from './batch2-catalog.js';
 import Ajv from 'ajv';
 import {recipes,buildQuickRecipe} from './recipes.ts';
@@ -16,7 +17,7 @@ properties.basicauth={username:{type:'string',default:''},password:{type:'string
 properties.base64file={direction:{enum:['encode','decode'],default:'encode'}};
 for(const id of ['base64','url','hex','unicode'])properties[id]={direction:{enum:['encode','decode'],default:'encode'}};
 for(const t of securityTools){canonical[t.id]=t.id;properties[t.id]=t.params;}
-for(const t of batch2Tools){canonical[t.id]=t.sdk;properties[t.id]=Object.fromEntries(Object.entries(t.params).map(([k,{label,...schema}]:[string,any])=>[k,schema]));}
+for(const t of [...batch2Tools,...batch3Tools]){canonical[t.id]=t.sdk;properties[t.id]=Object.fromEntries(Object.entries(t.params).map(([k,{label,...schema}]:[string,any])=>[k,schema]));}
 const ajv=new Ajv({allErrors:true,useDefaults:true});
 const bytesSchema={type:'object',properties:{type:{const:'bytes'},encoding:{const:'base64'},value:{type:'string'}},required:['type','encoding','value'],additionalProperties:false};
 const dataSchema={type:'object',properties:{type:{const:'text'},value:{type:'string'}},required:['type','value'],additionalProperties:false};

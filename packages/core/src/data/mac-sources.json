@@ -1,0 +1,23 @@
+{
+  "retrieved": "2026-12-11",
+  "sources": [
+    {
+      "registry": "MA-L",
+      "url": "https://standards-oui.ieee.org/oui/oui.csv",
+      "sha256": "0f3d3eee7c3a4cec2723b7554e10e1955bf3d86c71bc1491fb3bee21e34f622e",
+      "entries": 40680
+    },
+    {
+      "registry": "MA-M",
+      "url": "https://standards-oui.ieee.org/oui28/mam.csv",
+      "sha256": "d0991b6579a5a3886faab72c3b09a2121db38a8f88670b283803f7dade924f30",
+      "entries": 6729
+    },
+    {
+      "registry": "MA-S",
+      "url": "https://standards-oui.ieee.org/oui36/oui36.csv",
+      "sha256": "bd83b2d04c7dfb577ca834d4ac265aed55989b21503418d936e14689c4a8b333",
+      "entries": 7343
+    }
+  ]
+}
